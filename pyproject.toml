@@ -1,0 +1,101 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prompt-shadow"
+version = "0.1.0"
+dynamic = []
+description = "Intercept production LLM calls, silently shadow with candidate prompts, score differences — zero user impact."
+authors = [{ name = "Devesh Singh", email = "deveshsingh3721@gmail.com" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["llm", "shadow-testing", "prompt-engineering", "evaluation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+dependencies = [
+    # Django stack
+    "django>=4.2,<5.0",
+    "djangorestframework>=3.15",
+    "django-environ>=0.11",
+    "psycopg2-binary>=2.9",
+
+    # Kafka
+    "kafka-python>=2.0",
+
+    # LLM provider SDKs
+    "openai>=1.30",
+    "anthropic>=0.28",
+
+    # Comparison engine — NLP models
+    "bert-score>=0.3.13",
+    "transformers>=4.40",
+    "torch>=2.2",
+    "sentencepiece>=0.2",
+    "protobuf>=4.25",
+
+    # Utilities
+    "langdetect>=1.0.9",
+    "nltk>=3.8",
+
+    # Observability
+    "prometheus-client>=0.20",
+
+    # HTTP client (for Ollama / LLM judge)
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",
+    "factory-boy>=3.3",
+    "coverage[toml]>=7.5",
+]
+langchain = [
+    "langchain-core>=0.1",
+]
+llama-index = [
+    "llama-index-core>=0.10",
+]
+export-braintrust = [
+    "httpx>=0.27",
+]
+export-langsmith = [
+    "httpx>=0.27",
+]
+
+[project.scripts]
+shadow-migrate = "django.core.management:execute_from_command_line"
+
+[project.urls]
+Homepage = "https://github.com/deveshsingh/prompt-shadow"
+Issues = "https://github.com/deveshsingh/prompt-shadow/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["prompt_shadow", "prompt_shadow_project"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "prompt_shadow_project.settings"
+asyncio_mode = "auto"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.coverage.run]
+source = ["prompt_shadow"]
+omit = ["*/migrations/*", "*/tests/*"]
